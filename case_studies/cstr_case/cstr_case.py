@@ -1823,11 +1823,10 @@ def action_apply(state: GraphState) -> GraphState:
     print("\n[ACTION_APPLY] Applying validated setpoints to plant...")
 
     proposed = state.get("proposed_sp", None)
-    if not proposed:
-        print("[ACTION_APPLY] Missing proposal; using fallback.")
-        proposed = fallback_policy(state)
-    elif not state.get("eval_pass", False):
-        # Reached only via the reprompt limit: never apply a rejected proposal.
+    if not proposed or not state.get("eval_pass", False):
+        # Missing proposal, or reached via the reprompt limit:
+        # never apply an unvalidated proposal.
+        print("[ACTION_APPLY] No validated proposal; using fallback.")
         proposed = fallback_policy(state)
         state["proposed_sp"] = proposed
         state["eval_pass"] = True

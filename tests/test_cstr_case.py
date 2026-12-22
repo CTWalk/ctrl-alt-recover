@@ -363,6 +363,22 @@ def test_action_apply_after_reprompt_limit_applies_fallback(cc):
     assert state["eval_fail_reason"] == ""
     assert state["eval_metrics"] == {}
 
+    # The last proposal is missing: apply the fallback with the same labels.
+    state = dict(base, eval_pass=False, eval_summary="FAIL: missing_proposal")
+    state.update(eval_fail_reason="missing_proposal", eval_metrics={"x": 1})
+    expected = cc.fallback_policy(state)
+    cc.action_apply(state)
+    assert (state["T_sp"], state["L_sp"], state["Fin_sp"]) == (
+        expected["T_sp"],
+        expected["L_sp"],
+        expected["Fin_sp"],
+    )
+    assert state["proposed_sp"] == expected
+    assert state["eval_pass"] is True
+    assert state["eval_summary"].startswith("PASS(fallback)")
+    assert state["eval_fail_reason"] == ""
+    assert state["eval_metrics"] == {}
+
 
 def test_check_end(cc):
     state = {"itr": 5, "max_steps": 5, "sim_last": {"t": 1.0}}
